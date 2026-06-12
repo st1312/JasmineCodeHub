@@ -1,0 +1,21 @@
+{
+  "pages": [
+    {"path": "pages/login/index", "style": {"navigationBarTitleText": "记账管家", "app-plus": {"titleNView": false}}},
+    {"path": "pages/merchant/home", "style": {"navigationBarTitleText": "数据概览", "enablePullDownRefresh": true}},
+    {"path": "pages/merchant/products", "style": {"navigationBarTitleText": "商品管理", "enablePullDownRefresh": true}},
+    {"path": "pages/merchant/customers", "style": {"navigationBarTitleText": "客户管理", "enablePullDownRefresh": true}},
+    {"path": "pages/merchant/customer-detail", "style": {"navigationBarTitleText": "客户详情"}},
+    {"path": "pages/merchant/suppliers", "style": {"navigationBarTitleText": "供货商管理", "enablePullDownRefresh": true}},
+    {"path": "pages/merchant/supplier-detail", "style": {"navigationBarTitleText": "供货商详情"}},
+    {"path": "pages/merchant/profile", "style": {"navigationBarTitleText": "我的"}},
+    {"path": "pages/customer/home", "style": {"navigationBarTitleText": "我的账单", "enablePullDownRefresh": true}},
+    {"path": "pages/customer/profile", "style": {"navigationBarTitleText": "我的"}}
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "记账管家",
+    "navigationBarBackgroundColor": "#fff",
+    "backgroundColor": "#f5f5f5",
+    "enablePullDownRefresh": false
+  }
+}
