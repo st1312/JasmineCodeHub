@@ -12,6 +12,7 @@
     {"path": "pages/customer/profile", "style": {"navigationBarTitleText": "我的"}}
   ],
   "globalStyle": {
+    "navigationStyle": "custom",
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "记账管家",
     "navigationBarBackgroundColor": "#fff",

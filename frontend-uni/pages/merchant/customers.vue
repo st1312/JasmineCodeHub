@@ -2,7 +2,9 @@
   <view class="page-content" style="padding-bottom: 70px;">
     <view class="page-title-row">
       <text style="font-size: 16px; font-weight: 600;">👥 客户管理</text>
-      <button class="mini-btn mini-btn-primary" @click="showAddDialog">添加客户</button>
+      <view style="display: flex; gap: 6px; align-items: center;">
+        <button class="mini-btn mini-btn-primary" @click="showAddDialog">添加客户</button>
+      </view>
     </view>
 
     <view class="search-bar">
@@ -30,28 +32,26 @@
     </view>
 
     <!-- 添加客户弹窗 -->
-    <view class="popup-overlay" v-if="dialogVisible" @click="dialogVisible = false">
-      <view class="popup-content" style="height: 65%;" @click.stop>
-        <scroll-view scroll-y style="height: 100%; padding: 16px;">
-          <text style="font-size: 16px; font-weight: 600; margin-bottom: 16px; display: block;">添加客户</text>
-          <form @submit="handleAddCustomer">
-            <view class="form-group">
-              <input class="form-input" v-model="addForm.name" placeholder="客户姓名" />
-            </view>
-            <view class="form-group">
-              <input class="form-input" v-model="addForm.phone" placeholder="手机号" />
-            </view>
-            <view class="form-group">
-              <input class="form-input" v-model="addForm.address" placeholder="地址" />
-            </view>
-            <view class="form-group">
-              <input class="form-input" v-model="addForm.password" placeholder="登录密码（留空则不创建账号）" password />
-            </view>
-            <button class="submit-btn" form-type="submit" :loading="submitting" :disabled="submitting">
-              {{ submitting ? '提交中...' : '确认添加' }}
-            </button>
-          </form>
-        </scroll-view>
+    <view class="modal-overlay" v-if="dialogVisible" @click="dialogVisible = false" @touchmove.stop.prevent>
+      <view class="modal-content" @click.stop @touchmove.stop>
+        <text style="font-size: 16px; font-weight: 600; margin-bottom: 16px; display: block;">添加客户</text>
+        <text style="position: absolute; top: 16px; right: 16px; font-size: 20px; color: #999; z-index: 1;" @click="dialogVisible = false">×</text>
+        <view class="form-group">
+          <input class="form-input" v-model="addForm.name" placeholder="客户姓名" />
+        </view>
+        <view class="form-group">
+          <input class="form-input" v-model="addForm.phone" placeholder="手机号" />
+        </view>
+        <view class="form-group">
+          <input class="form-input" v-model="addForm.address" placeholder="地址" />
+        </view>
+        <view class="form-group">
+          <input class="form-input" v-model="addForm.password" placeholder="登录密码（留空则不创建账号）" password />
+        </view>
+        <button class="submit-btn" @click="handleAddCustomer" :loading="submitting" :disabled="submitting">
+          {{ submitting ? '提交中...' : '确认添加' }}
+        </button>
+        <view style="height: 40px;"></view>
       </view>
     </view>
 
@@ -60,7 +60,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { onPullDownRefresh } from '@dcloudio/uni-app'
 import api from '@/utils/api'
 import { showToast, showConfirm } from '@/utils/toast'
@@ -73,13 +73,13 @@ const loading = ref(false)
 const refreshing = ref(false)
 const dialogVisible = ref(false)
 const submitting = ref(false)
-const addForm = reactive({ name: '', phone: '', address: '', password: '' })
+const addForm = ref({ name: '', phone: '', address: '', password: '' })
 
 async function loadCustomers() {
   loading.value = true
   try {
     const res = await api.get('/customers', {
-      params: { keyword: keyword.value, page: page.value, page_size: 10 }
+      data: { keyword: keyword.value, page: page.value, page_size: 10 }
     })
     if (page.value === 1) list.value = res.data || []
     else list.value = [...list.value, ...(res.data || [])]
@@ -104,10 +104,10 @@ function showAddDialog() {
 }
 
 async function handleAddCustomer() {
-  if (!addForm.name || !addForm.phone) { showToast('请填写姓名和手机号'); return }
+  if (!addForm.value.name || !addForm.value.phone) { showToast('请填写姓名和手机号'); return }
   submitting.value = true
   try {
-    await api.post('/customers', addForm)
+    await api.post('/customers', addForm.value)
     showToast('添加成功')
     dialogVisible.value = false
     onSearch()
@@ -156,7 +156,7 @@ onPullDownRefresh(() => {
 .form-group { margin-bottom: 12px; }
 .form-input {
   background: #f7f8fa; border-radius: 4px; padding: 12px 14px; font-size: 15px; width: 100%;
-  border: none; outline: none; box-sizing: border-box;
+  border: none; outline: none; box-sizing: border-box; height: 44px;
 }
 .submit-btn {
   display: flex; align-items: center; justify-content: center;
@@ -169,5 +169,17 @@ onPullDownRefresh(() => {
 }
 .popup-content {
   background: #fff; border-radius: 16px 16px 0 0; width: 100%; overflow: hidden;
+}
+/* 添加/编辑弹窗 */
+.modal-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5); z-index: 999;
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.modal-content {
+  background: #fff; border-radius: 16px 16px 0 0; width: 100%;
+  max-height: 65vh; overflow-y: auto;
+  padding: 16px; position: relative;
+  -webkit-overflow-scrolling: touch;
 }
 </style>

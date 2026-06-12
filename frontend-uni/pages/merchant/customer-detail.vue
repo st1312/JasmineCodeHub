@@ -238,8 +238,8 @@ async function fetchTransactions() {
   loading.value = true
   try {
     const [unsettled, settled] = await Promise.all([
-      api.get('/transactions', { params: { customer_id: customerId.value, settled: false } }),
-      api.get('/transactions', { params: { customer_id: customerId.value, settled: true, page_size: 50 } })
+      api.get('/transactions', { data: { customer_id: customerId.value, settled: false } }),
+      api.get('/transactions', { data: { customer_id: customerId.value, settled: true, page_size: 50 } })
     ])
     unsettledList.value = unsettled.data || []
     settledList.value = settled.data || []

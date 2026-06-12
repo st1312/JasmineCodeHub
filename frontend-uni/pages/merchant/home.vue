@@ -55,10 +55,10 @@ const stats = ref({
 async function fetchStats() {
   try {
     const [products, customers, transactions, suppliers] = await Promise.all([
-      api.get('/products', { params: { page: 1, page_size: 1 } }),
-      api.get('/customers', { params: { page: 1, page_size: 1 } }),
-      api.get('/transactions', { params: { settled: false, page: 1, page_size: 1 } }),
-      api.get('/suppliers', { params: { page: 1, page_size: 1 } })
+      api.get('/products', { data: { page: 1, page_size: 1 } }),
+      api.get('/customers', { data: { page: 1, page_size: 1 } }),
+      api.get('/transactions', { data: { settled: false, page: 1, page_size: 1 } }),
+      api.get('/suppliers', { data: { page: 1, page_size: 1 } })
     ])
     stats.value = {
       productCount: products.total || 0,

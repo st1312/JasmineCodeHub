@@ -7,10 +7,8 @@
 
     <view class="form">
       <input class="field" v-model="username" placeholder="用户名 / 手机号" @click="log('click', $event)" @focus="log('focus', $event)" />
-      <view class="debug-val">username = "{{ username }}"</view>
 
       <input class="field" v-model="password" placeholder="密码" password @click="log('click', $event)" @focus="log('focus', $event)" />
-      <view class="debug-val">password = "{{ password }}"</view>
 
       <button class="btn" :disabled="loading" @click="doLogin">
         {{ loading ? '登录中...' : '登 录' }}

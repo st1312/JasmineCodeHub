@@ -109,7 +109,7 @@ async function fetchSupplier() {
 async function fetchQuotes() {
   loading.value = true
   try {
-    const res = await api.get('/supplier-products', { params: { supplier_id: supplierId.value } })
+    const res = await api.get('/supplier-products', { data: { supplier_id: supplierId.value } })
     quotes.value = res || []
   } catch (e) { showToast('加载报价失败') }
   finally { loading.value = false }

@@ -19,8 +19,7 @@
 
     <!-- 搜索栏 -->
     <view class="search-bar">
-      <input class="search-input" v-model="keyword" placeholder="搜索商品名称" @confirm="onSearch" />
-      <text class="search-btn" @click="onSearch">搜索</text>
+      <input class="search-input" v-model="keyword" placeholder="搜索商品名称" @input="onSearch" />
     </view>
 
     <!-- 商品列表 -->
@@ -40,11 +39,12 @@
               <text class="price-sell">售价：¥{{ formatPrice(item.sell_price) }}</text>
               <text>库存：{{ item.stock }}</text>
               <text v-if="item.location">📍 {{ item.location }}</text>
+              <text style="display: block; font-size: 11px; color: #bbb;">📅 {{ formatEntryTime(item) }}</text>
             </view>
           </view>
         </view>
         <view class="product-right">
-          <text class="price-sell" style="font-size: 16px;">¥{{ formatPrice(item.sell_price) }}</text>
+          <text class="price-buy" style="font-size: 16px;">¥{{ formatPrice(item.buy_price) }}&nbsp;</text>
           <text style="font-size: 11px; color: #969799; text-align: right;">利润 ¥{{ formatPrice(calcProfit(item)) }}</text>
           <view style="display: flex; gap: 4px; margin-top: 4px;">
             <text class="tag-action" @click.stop="showPriceCompare(item)">🔍 比价</text>
@@ -67,48 +67,50 @@
     </view>
 
     <!-- 添加/编辑弹窗 -->
-    <view class="popup-overlay" v-if="dialogVisible" @click="dialogVisible = false">
-      <view class="popup-content" @click.stop>
-        <scroll-view scroll-y style="height: 100%; padding: 16px;">
-          <text style="font-size: 16px; font-weight: 600; margin-bottom: 16px; display: block;">{{ isEdit ? '编辑商品' : '添加商品' }}</text>
-          <form @submit="handleSubmit">
-            <!-- 商品图片 -->
-            <view style="padding: 12px 0; display: flex; align-items: center; justify-content: space-between;">
-              <text style="font-size: 14px; color: #323233;">商品图片</text>
-              <button class="mini-btn mini-btn-primary" @click="chooseImage">选择图片</button>
-            </view>
-            <image v-if="form.image" :src="form.image" mode="aspectFill" style="width: 80px; height: 80px; border-radius: 6px; margin-bottom: 12px;" />
-            
-            <view class="form-group">
-              <input class="form-input" v-model="form.name" placeholder="商品名称" />
-            </view>
-            <view class="form-group">
-              <input class="form-input" v-model="form.unit" placeholder="单位（斤/箱/个）" />
-            </view>
-            <view class="form-group">
-              <input class="form-input" v-model="form.buy_price" placeholder="进价 (¥)" />
-            </view>
-            <view class="form-group">
-              <input class="form-input" v-model="form.sell_price" placeholder="售价 (¥)" />
-            </view>
-            <view class="form-group">
-              <input class="form-input" v-model="form.stock" placeholder="库存" />
-            </view>
-            <view class="form-group">
-              <input class="form-input" v-model="form.location" placeholder="仓库位置（如：A区-3排-12号）" />
-            </view>
-            <view class="form-group">
-              <textarea class="form-textarea" v-model="form.description" placeholder="描述/备注" />
-            </view>
-
-            <button class="submit-btn" form-type="submit" :loading="submitting" :disabled="submitting">
-              {{ submitting ? '提交中...' : (isEdit ? '保存修改' : '确认添加') }}
-            </button>
-            <button v-if="isEdit" class="submit-btn submit-btn-danger" @click="handleDeleteForm" style="margin-top: 8px;">
-              删除此商品
-            </button>
-          </form>
-        </scroll-view>
+    <view class="modal-overlay" v-if="dialogVisible" @click="dialogVisible = false" @touchmove.stop.prevent>
+      <view class="modal-content" @click.stop @touchmove.stop>
+        <text style="font-size: 16px; font-weight: 600; margin-bottom: 16px; display: block;">{{ isEdit ? '编辑商品' : '添加商品' }}</text>
+        <text style="position: absolute; top: 16px; right: 16px; font-size: 20px; color: #999; z-index: 1;" @click="dialogVisible = false">×</text>
+        <!-- 商品图片 -->
+        <view style="padding: 12px 0; display: flex; align-items: center; justify-content: space-between;">
+          <text style="font-size: 14px; color: #323233;">商品图片</text>
+          <button class="mini-btn mini-btn-primary" @click="chooseImage">选择图片</button>
+        </view>
+        <image v-if="form.image" :src="form.image" mode="aspectFill" style="width: 80px; height: 80px; border-radius: 6px; margin-bottom: 12px;" />
+        
+        <view class="form-group">
+          <input class="form-input" v-model="form.name" placeholder="商品名称" />
+        </view>
+        <view class="form-group">
+          <input class="form-input" v-model="form.unit" placeholder="单位（斤/箱/个）" />
+        </view>
+        <view class="form-group">
+          <input class="form-input" v-model="form.buy_price" placeholder="进价 (¥)" type="digit" />
+        </view>
+        <view class="form-group">
+          <input class="form-input" v-model="form.sell_price" placeholder="售价 (¥)" type="digit" />
+        </view>
+        <view class="form-group">
+          <input class="form-input" v-model="form.stock" placeholder="库存" type="number" />
+        </view>
+        <view class="form-group">
+          <input class="form-input" v-model="form.location" placeholder="仓库位置（如：A区-3排-12号）" />
+        </view>
+        <view class="form-group">
+          <picker mode="date" :value="form.entry_date" @change="onDateChange">
+            <view class="form-input form-picker">{{ formatEntryDateTime() }}</view>
+          </picker>
+        </view>
+        <view class="form-group">
+          <textarea class="form-textarea" v-model="form.description" placeholder="描述/备注" />
+        </view>
+        
+        <button class="submit-btn" @click="handleSubmit" :loading="submitting" :disabled="submitting">
+          {{ submitting ? '提交中...' : (isEdit ? '保存修改' : '确认添加') }}
+        </button>
+        <button v-if="isEdit" class="submit-btn submit-btn-danger" @click="handleDeleteForm" style="margin-top: 8px;">
+          删除此商品
+        </button>
       </view>
     </view>
 
@@ -195,6 +197,16 @@ const finished = ref(false)
 function formatPrice(val) {
   return val ? Number(val).toFixed(2) : '0.00'
 }
+const formatEntryTime = (item) => {
+  if (item.entry_date) {
+    return '录入：' + item.entry_date + (item.entry_time ? ' ' + item.entry_time : '')
+  }
+  if (item.created_at) {
+    const t = item.created_at.substring(0, 16).replace('T', ' ')
+    return '录入：' + t
+  }
+  return ''
+}
 function calcProfit(item) {
   return (item.sell_price || 0) - (item.buy_price || 0)
 }
@@ -203,7 +215,7 @@ async function loadProducts() {
   loading.value = true
   try {
     const res = await api.get('/products', {
-      params: { keyword: keyword.value, page: page.value, page_size: 10 }
+      data: { keyword: keyword.value, page: page.value, page_size: 10 }
     })
     if (page.value === 1) list.value = res.data || []
     else list.value = [...list.value, ...(res.data || [])]
@@ -217,7 +229,13 @@ function loadMore() {
   if (!loading.value && !finished.value) loadProducts()
 }
 
-function onSearch() { page.value = 1; list.value = []; loadProducts() }
+let searchTimer = null
+function onSearch() {
+  clearTimeout(searchTimer)
+  searchTimer = setTimeout(() => {
+    page.value = 1; list.value = []; loadProducts()
+  }, 300)
+}
 
 onMounted(onSearch)
 
@@ -271,9 +289,27 @@ const dialogVisible = ref(false)
 const isEdit = ref(false)
 const editingId = ref(null)
 const submitting = ref(false)
-const form = ref({ name: '', unit: '', buy_price: null, sell_price: null, stock: null, location: '', description: '', image: '' })
+const form = ref({ name: '', unit: '', buy_price: '', sell_price: '', stock: '', location: '', entry_date: '', entry_time: '', description: '', image: '' })
 
-const defaultForm = () => ({ name: '', unit: '', buy_price: null, sell_price: null, stock: null, location: '', description: '', image: '' })
+function getNowDate() {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+function getNowTime() {
+  const d = new Date()
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+}
+
+const defaultForm = () => ({ name: '', unit: '', buy_price: '', sell_price: '', stock: '', location: '', entry_date: getNowDate(), entry_time: getNowTime(), description: '', image: '' })
+
+function onDateChange(e) {
+  form.value.entry_date = e.detail.value
+  form.value.entry_time = getNowTime()
+}
+function formatEntryDateTime() {
+  if (!form.value.entry_date) return '选择录入日期'
+  return form.value.entry_date + ' ' + (form.value.entry_time || getNowTime())
+}
 
 function showAddDialog() {
   isEdit.value = false
@@ -292,6 +328,8 @@ function showEditDialog(item) {
     sell_price: item.sell_price,
     stock: item.stock,
     location: item.location || '',
+    entry_date: item.entry_date || '',
+    entry_time: item.entry_time || '',
     description: item.description,
     image: item.image || ''
   }
@@ -401,7 +439,7 @@ async function showPriceCompare(product) {
   compareQuotes.value = []
   compareVisible.value = true
   try {
-    const res = await api.get('/supplier-products', { params: { product_id: product.id } })
+    const res = await api.get('/supplier-products', { data: { product_id: product.id } })
     compareQuotes.value = res || []
   } catch (e) {
     showToast('加载报价失败')
@@ -474,7 +512,10 @@ async function handleDeleteForm() {
 .form-group { margin-bottom: 12px; }
 .form-input {
   background: #f7f8fa; border-radius: 4px; padding: 12px 14px; font-size: 15px; width: 100%;
-  border: none; outline: none; box-sizing: border-box;
+  border: none; outline: none; box-sizing: border-box; height: 44px;
+}
+.form-picker {
+  color: #999; display: flex; align-items: center;
 }
 .form-textarea {
   background: #f7f8fa; border-radius: 4px; padding: 12px 14px; font-size: 15px; width: 100%;
@@ -496,6 +537,20 @@ async function handleDeleteForm() {
   width: 100%; overflow: hidden;
 }
 .popup-content-half { height: 60%; }
+
+/* 添加/编辑弹窗 - 独立样式避免 overflow 和 input 冲突 */
+.modal-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5); z-index: 999;
+  display: flex; align-items: flex-end; justify-content: center;
+  padding-bottom: 80px;
+}
+.modal-content {
+  background: #fff; border-radius: 16px 16px 0 0; width: 100%;
+  max-height: 70vh; overflow-y: auto;
+  padding: 16px 16px 24px; position: relative;
+  -webkit-overflow-scrolling: touch;
+}
 .popup-dialog {
   background: #fff; border-radius: 12px; padding: 24px 20px; margin: 0 24px 80px;
   width: calc(100% - 48px); max-height: 60%;

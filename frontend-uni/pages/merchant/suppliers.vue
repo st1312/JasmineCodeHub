@@ -2,7 +2,9 @@
   <view class="page-content" style="padding-bottom: 70px;">
     <view class="page-title-row">
       <text style="font-size: 16px; font-weight: 600;">🚚 供货商管理</text>
-      <button class="mini-btn mini-btn-primary" @click="showAddDialog">添加</button>
+      <view style="display: flex; gap: 6px; align-items: center;">
+        <button class="mini-btn mini-btn-primary" @click="showAddDialog">添加</button>
+      </view>
     </view>
 
     <view class="search-bar">
@@ -81,7 +83,7 @@ async function loadData() {
   loading.value = true
   try {
     const res = await api.get('/suppliers', {
-      params: { keyword: keyword.value, page: page.value, page_size: 20 }
+      data: { keyword: keyword.value, page: page.value, page_size: 20 }
     })
     if (page.value === 1) list.value = res.data || []
     else list.value = [...list.value, ...(res.data || [])]
